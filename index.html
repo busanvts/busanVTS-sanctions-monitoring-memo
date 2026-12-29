@@ -33,7 +33,7 @@
   <div class="wrap">
     <p class="lead"><i class="pin" aria-hidden="true"></i>실제 공개 최종 보고 위치 반영 (2026-12-29 기준 · 실시간 자동 갱신 아님 · AIS API 연동 대기)</p>
     <ul class="honesty">
-      <li><span class="h-key real">실제 위치</span><span><b>제재선박 공개 최종 보고 위치 15척</b> — Shiptrail·ShipInfo·Goradar·TankerMap·Wingo Marine·Fleetwatch·Shipfinder 등 공개 AIS 페이지가 게시한 최종 보고 좌표·시각 그대로 (2026-12-29 조회, 실시간 자동 갱신 아님)</span></li>
+      <li><span class="h-key real">실제 위치</span><span><b>제재선박 공개 최종 보고 위치 15척</b> — Shiptrail·ShipInfo·Goradar·TankerMap·Wingo Marine·Fleetwatch·Shipfinder 등 공개 AIS 페이지가 게시한 최종 보고 좌표·시각 그대로 (2026-12-29 조회, 실시간 자동 갱신 아님) · 이 중 <b>EVER GLORY 1척은 오탐 의심(IMO 오입력)</b>으로 검증 표시</span></li>
       <li><span class="h-key real">실제</span><span><b>관제구역 경계</b> — 법제처 [별표 1] 실제 WGS-84 좌표 (1·2·3섹터, 부산신항 제외)</span></li>
       <li><span class="h-key agg">공개 집계</span><span><b>제재체계 집계</b> — 7대 제재체계 공개 수치 (2026.12, 중복 포함)</span></li>
       <li><span class="h-key demo">시연</span><span><b>시연용 가상 선박 9척</b> — 기본 숨김(OFF) · 지도 툴바의 <b>시연용 가상 배치 보기</b> 토글로 표시 (가상 위치)</span></li>
@@ -73,7 +73,7 @@
         <div class="k"><span>부산항 실시간 API</span><i></i></div>
         <div class="n word">연동 대기</div>
         <div class="sub">해수부 선박운항정보(020) · AIS</div>
-        <span class="note">공개 최종 보고 15척 반영</span>
+        <span class="note">공개 최종 보고 15척 (오탐 의심 1 포함)</span>
       </div>
     </div>
   </div>
@@ -101,7 +101,7 @@
   <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tabbtn-map">
     <div class="section-head">
       <h2 class="section-title">제재선박 최종 보고 위치 지도</h2>
-      <span class="section-sub">실제 공개 최종 보고 위치 15척 · 부산항 관제 1·2·3섹터(법제처 [별표 1])</span>
+      <span class="section-sub">실제 공개 최종 보고 위치 15척(오탐 의심 1 포함) · 부산항 관제 1·2·3섹터(법제처 [별표 1])</span>
     </div>
 
     <div class="chipbar" id="sector-chipbar" role="group" aria-label="관제섹터 표시 전환" hidden>
@@ -137,6 +137,7 @@
           <span class="lg"><i class="mk red"></i>실제 1군 최우선 (최종 보고 위치)</span>
           <span class="lg"><i class="mk orange"></i>실제 2군 해외 제재 (최종 보고 위치)</span>
           <span class="lg"><i class="mk clus"></i>인접 선박 묶음 (탭하여 선택)</span>
+          <span class="lg"><i class="mk fp"></i>오탐 의심(IMO 오입력) · EVER GLORY 검증 표시</span>
           <span class="lg"><i class="pinv"></i>부산항 VTS</span>
           <span class="lg"><i class="sw s1"></i>관제1섹터 · 북항 (CH.12)</span>
           <span class="lg"><i class="sw s2"></i>관제2섹터 · 감천·남외항 (CH.09)</span>
@@ -157,7 +158,7 @@
   <section class="panel" id="panel-list" role="tabpanel" aria-labelledby="tabbtn-list" hidden>
     <div class="section-head">
       <h2 class="section-title">제재선박 목록 · 검색</h2>
-      <span class="section-sub">실제 최종 보고 위치 15척 + 실제 UN 1718 등재 선박 59척 + 시연용 가상 9척</span>
+      <span class="section-sub">실제 최종 보고 위치 15척(오탐 의심 1 포함) + 실제 UN 1718 등재 선박 59척 + 시연용 가상 9척</span>
     </div>
     <div class="list-controls">
       <label class="search">
@@ -268,7 +269,7 @@
 <!-- ================= 푸터 ================= -->
 <footer class="footer">
   <div class="wrap">
-    <p>※ 실제 제재선박 공개 최종 보고 위치 15척(2026-12-29 조회 · Shiptrail·ShipInfo·Goradar·TankerMap·Wingo Marine·Fleetwatch·Shipfinder — 실시간 자동 갱신 아님) · 법제처 「선박교통관제에 관한 규정」 [별표 1] 실제 WGS-84 좌표(부산항 1·2·3섹터, 부산신항 제외) · 7대 제재체계(UN·韓·美·EU·英·加·豪) 공개 목록 v3 기준 · 지도 © Esri, HERE, Garmin · © OpenStreetMap contributors</p>
+    <p>※ 실제 제재선박 공개 최종 보고 위치 15척(2026-12-29 조회 · Shiptrail·ShipInfo·Goradar·TankerMap·Wingo Marine·Fleetwatch·Shipfinder — 실시간 자동 갱신 아님 · EVER GLORY 1척은 오탐 의심(AIS IMO 오입력) 검증 표시) · 법제처 「선박교통관제에 관한 규정」 [별표 1] 실제 WGS-84 좌표(부산항 1·2·3섹터, 부산신항 제외) · 7대 제재체계(UN·韓·美·EU·英·加·豪) 공개 목록 v3 기준 · 지도 © Esri, HERE, Garmin · © OpenStreetMap contributors</p>
     <p class="foot-right">BUSAN PORT VTS · SANCTIONED VESSEL EARLY DETECTION — DEMO PROTOTYPE · UI 2026-12-29</p>
   </div>
 </footer>

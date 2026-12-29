@@ -596,17 +596,41 @@ window.VTS_REAL = {
       "imo": "8909915",
       "name": "EVER GLORY",
       "aliases": [
-        "EUGENE1HO (현 AIS 선명)"
+        "EUGENE1HO (AIS 송출 선명 · 30 m 예인선)"
       ],
-      "mmsi": "445589000 (선박) · AIS 송출 440000450 (대한민국 코드)",
-      "callsign": "HMZF8 · AIS 송출 073141",
-      "flag": "조선민주주의인민공화국 (등재) — AIS는 대한민국(MMSI 440000450)으로 송출",
-      "ship_type": "일반화물선 (General Cargo Ship · AIS에는 예인선(Tug)으로 송출)",
-      "size": "3,546 GT · 5,364 DWT · 1989년 건조",
+      "mmsi": "AIS 송출 440000450 (대한민국 코드) · 등재 선박 445589000",
+      "callsign": "AIS 송출 073141 · 등재 선박 HMZF8",
+      "flag": "등재: 조선민주주의인민공화국 (DPRK) — AIS 송출: 대한민국 (MMSI 440000450)",
+      "ship_type": "등재: 일반화물선 (General Cargo Ship) — AIS 송출: 예인선 (Tug, AIS Type 52)",
+      "size": "등재: 3,546 GT · 5,364 DWT · 104.5 m × 18 m · 1989년 일본 신쿠루시마 건조 — AIS 송출: 30 m × 10 m",
       "tier": 1,
-      "domestic_basis": "전면 입항금지 (5·24 조치 — 북한 국적 선박 우리 해역 운항·입항 전면 금지)",
-      "basis_title": "1군 · 북한 기국 + 미국 OFAC SDN (DPRK4) — 5·24 조치",
-      "basis_text": "북한 기국 선박으로 5·24 조치에 따라 우리 해역 운항·입항 전면 금지. 미국 OFAC SDN(DPRK4, 2018-01-24, UID 23522) 등재. 현재 AIS에는 선명 EUGENE1HO·MMSI 440000450(대한민국 코드)·예인선(Tug)으로 송출 — IMO 8909915는 선박이 직접 송출하는 값으로 목록과 일치하나, 선명·기국·선종이 목록과 달라 실물 확인 필요.",
+      "fp": {
+        "badge": "오탐 의심 · AIS IMO 오입력",
+        "short": "오탐 의심(IMO 오입력)",
+        "headline": "진짜 북한 제재선박 EVER GLORY(IMO 8909915)가 인천항에 입항한 것이 아닙니다",
+        "lead": "인천항 묘박지·평택 일대를 오가는 대한민국 예인선 EUGENE1HO(30 m × 10 m · MMSI 440000450 · 호출부호 073141)가 AIS에 IMO 8909915를 잘못 송출해, 해외 추적 사이트들이 제재목록과 기계적으로 대조해 '북한 EVER GLORY'로 오탐한 사안입니다.",
+        "listed_title": "목록 원문 — 실제 제재 대상 선박 EVER GLORY",
+        "listed": [
+          "선명 EVER GLORY (구 HYONG JE BONG) · IMO 8909915 · 북한 기국 일반화물선",
+          "3,546 GT / 5,364 DWT · 104.5 m × 18 m · 1989년 일본 신쿠루시마 건조",
+          "평양 소재 Korea Marine & Industrial Trdg 연계 (Linked To)",
+          "미국 재무부 OFAC SDN 지정 2018-01-24 · 프로그램 DPRK4 · UID #23522"
+        ],
+        "observed_title": "관측된 AIS 송출 — 인천항·평택",
+        "observed": [
+          "선명 EUGENE1HO · MMSI 440000450 (대한민국 국가코드 440) · 호출부호 073141",
+          "예인선(Tug, AIS Type 52) · 길이 30 m × 폭 10 m — 목록 선박(104.5 m × 18 m 화물선)과 규모가 전혀 다름",
+          "인천항 묘박지·평택 일대를 약 12개월간 75회 반복 왕복 (Save North Korea·GFW 2025-12-23~2026-12-22)",
+          "최종 보고 2026-12-28 23:44 UTC · 37.4534°N, 126.6112°E · 0 kn (Fleetwatch·Shiptrail)"
+        ],
+        "why_title": "왜 해외 추적 사이트가 모두 걸렸나",
+        "why": "VesselFinder·Fleetwatch·Save North Korea·Shiptrail 등은 AIS가 송출한 IMO 8909915가 제재목록과 일치하는지만 기계적으로 대조합니다. 그래서 AIS에 IMO를 잘못 입력한 경우(AIS IMO 오입력)나 다른 선박이 같은 IMO를 송출하는 경우 그대로 '북한 제재선박 입항'으로 표시됩니다. Fleetwatch는 '다른 선명은 개명일 수도, 다른 선박이 이 IMO를 쓰고 있을 수도 있다 — 일치는 증거가 아니라 등록부·선체 확인 사유'라고, Shiptrail은 'IMO 번호 8909915만으로 일치시킨 참고 정보이며 준수 판정이 아니다'라고 스스로 경고합니다. Save North Korea도 'IMO 번호조차 거짓이거나 잘못 입력될 수 있고, 일치는 단서이지 증거가 아니다'라고 밝힙니다.",
+        "final_check_title": "최종 확인 필요",
+        "final_check": "공식 선박등록(대한민국 선박원부)과 호출부호 073141 실물 선체 확인으로만 100% 종결됩니다. 그 전까지는 '오탐 의심 · AIS IMO 오입력'으로 분류하며, 북한 EVER GLORY호의 인천 입항으로 보고하지 않습니다."
+      },
+      "domestic_basis": "목록상 1군(미국 OFAC SDN DPRK4) · 북한 기국 선박으로 5·24 조치 대상 — 단, 현재 AIS 실선은 오탐 의심으로 실물 확인 전에는 제재선박으로 단정하지 않음",
+      "basis_title": "목록 원문: 1군 · 미국 OFAC SDN(DPRK4) — 실선은 오탐 의심 · AIS IMO 오입력",
+      "basis_text": "미국 재무부 OFAC SDN에 2018-01-24 등재(DPRK4, UID #23522, 평양 Korea Marine & Industrial Trdg 연계)된 북한 기국 일반화물선 EVER GLORY(구 HYONG JE BONG, IMO 8909915)입니다. 다만 인천항 묘박지·평택 일대에서 관측된 AIS 선박은 MMSI 440000450(대한민국 코드)·호출부호 073141·예인선(Tug, AIS Type 52)·30 m × 10 m로, 목록 선박(104.5 m × 18 m 화물선)과 선종·크기·기국이 모두 다릅니다. AIS IMO 8909915 오입력에 따른 오탐으로 판단되며, 공식 선박등록·호출부호 073141 실물 선체 확인 전에는 북한 EVER GLORY호의 인천 입항으로 보고하지 않습니다.",
       "lat": 37.4534,
       "lon": 126.6112,
       "pos_label": "37.4534°N, 126.6112°E",
@@ -614,29 +638,37 @@ window.VTS_REAL = {
       "last_seen_utc": "2026-12-28 23:44 UTC",
       "last_seen_kst": "2026-12-29 08:44 KST",
       "last_area": "인천항(KRINC) 묘박지 인근 — 0 kn",
-      "motion": "0 kn · 0° · 인천항 출항(추정) 2026-12-28 21:29 UTC",
+      "motion": "0 kn · AIS 선명 EUGENE1HO · 인천 출항 후 평택 방면(추정)",
       "source_name": "Fleetwatch (Sanctir)",
       "source_url": "https://fleetwatch.sanctir.com/traffic?imo=8909915",
       "extra_sources": [
         {
-          "name": "ShipInfo — 2026-12-27 21:12 UTC · 37.4401°N 126.6072°E · 8.6 kn",
-          "url": "https://shipinfo.net/vessels_map_imo_8909915"
+          "name": "미국 재무부 OFAC SDN #23522 원문 — EVER GLORY · DPRK4",
+          "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=23522"
         },
         {
-          "name": "Flashpoint Map — 2026-12-22 03:20 UTC · 37.43°N 126.59°E (EUGENE1HO)",
-          "url": "https://flashpointmap.com/vessel/8909915/"
+          "name": "Shiptrail — 'IMO 8909915만으로 일치 · 준수 판정 아님' · 30 m × 10 m · 호출부호 073141",
+          "url": "https://shiptrail.io/vessel/440000450-eugene1ho"
         },
         {
-          "name": "VesselFinder — 인천 ATA 2026-12-28 22:39 UTC",
+          "name": "Save North Korea(GFW) — 최근 12개월 인천 묘박지 75회 · 송신명 EUGENE1HO(대한민국)",
+          "url": "https://savenorthkorea.org/sanctions/ships"
+        },
+        {
+          "name": "VesselFinder — EUGENE1HO · AIS Type Tug · Length/Beam 30/10 m · MMSI 440000450",
           "url": "https://www.vesselfinder.com/vessels/details/8909915"
         },
         {
-          "name": "Save North Korea — 최근 12개월 인천 묘박지 75회 관측",
-          "url": "https://savenorthkorea.org/sanctions/ships"
+          "name": "Maritime Optima — 호출부호 073141 · 30 m × 10 m · 인천→평택",
+          "url": "https://maritimeoptima.com/public/vessels/pages/imo:8909915/mmsi:440000450/EUGENE1HO.html"
+        },
+        {
+          "name": "ShipInfo — 2026-12-27 21:12 UTC · 37.4401°N 126.6072°E · 8.6 kn",
+          "url": "https://shipinfo.net/vessels_map_imo_8909915"
         }
       ],
-      "history": "2026-12-28 21:29 UTC 인천 출항(추정) → 23:44 UTC 37.4534°N, 126.6112°E, 0 kn(Fleetwatch). 2026-12-27 21:12 UTC 37.4401°N, 126.6072°E, 8.6 kn(ShipInfo). Save North Korea(GFW): 2025-12-23~2026-12-22 인천 묘박지 75회 관측.",
-      "status_note": "AIS 최종 보고(2026-12-28 23:44 UTC) — 실시간 자동 갱신 아님",
+      "history": "2026-12-28 21:29 UTC 인천 출항(추정) → 23:44 UTC 37.4534°N, 126.6112°E, 0 kn(Fleetwatch·Shiptrail / Maritime Optima 목적지 평택). 2026-12-27 21:12 UTC 37.4401°N, 126.6072°E, 8.6 kn(ShipInfo). Save North Korea(GFW): EUGENE1HO 명의로 2025-12-23~2026-12-22 인천 묘박지 75회 관측 — 같은 묘박지를 12개월간 75회 반복 왕복한 대한민국 연안 예인선 항적.",
+      "status_note": "AIS 최종 보고(2026-12-28 23:44 UTC) — 오탐 의심 · 실시간 자동 갱신 아님",
       "label_dir": "right",
       "label_top": 0,
       "id": "R08",

@@ -99,8 +99,9 @@
   });
   var realItems = REAL.vessels.map(function (r) {
     realByImo[r.imo] = r;
+    var fpTxt = r.fp ? [r.fp.badge, r.fp.short, r.fp.headline, r.fp.lead, r.fp.why, '오탐', 'IMO 오입력'].join(' ') : '';
     var search = [r.name, (r.aliases || []).join(' '), r.imo, r.mmsi, r.callsign, r.flag, r.ship_type, r.orgs.join(' '),
-      r.last_area, r.source_name, r.last_seen_utc, '실제 최종 위치'].join(' ').toLowerCase();
+      r.last_area, r.source_name, r.last_seen_utc, '실제 최종 위치', fpTxt].join(' ').toLowerCase();
     return { key: 'real:' + r.imo, group: 'real', r: r, tier: r.tier, search: search };
   });
   var missByImo = {};
@@ -397,16 +398,19 @@
     return st ? ' style="' + st + '"' : '';
   }
 
+  function isFP(r) { return !!(r && r.fp); }
+
   function realMarkerHtml(r) {
-    var tcls = r.tier === 1 ? 't1' : 't2';
+    var fp = isFP(r);
+    var tcls = fp ? 'fp' : (r.tier === 1 ? 't1' : 't2');
     var dir = r.label_dir || 'right';
-    var aria = esc(r.name + ' — IMO ' + r.imo + ' — ' + (r.tier === 1 ? '1군 최우선' : '2군 해외 제재') + ' — 최종 보고 ' + r.last_seen_utc + ' — 상세 보기');
+    var aria = esc(r.name + ' — IMO ' + r.imo + ' — ' + (fp ? r.fp.badge : (r.tier === 1 ? '1군 최우선' : '2군 해외 제재')) + ' — 최종 보고 ' + r.last_seen_utc + ' — 상세 보기');
     return '<div class="anchor-box"><button class="v-mk r-mk ' + tcls + '" type="button" data-rimo="' + esc(r.imo) + '" aria-label="' + aria + '">' +
       '<span class="mk-vis"><span class="r-ring"></span><span class="r-core"></span></span>' +
-      '<span class="r-code" aria-hidden="true">' + (r.tier === 1 ? '1' : '2') + '</span>' +
+      '<span class="r-code" aria-hidden="true">' + (fp ? '?' : (r.tier === 1 ? '1' : '2')) + '</span>' +
       '<span class="r-label ' + dir + '"' + labelStyle(r) + '>' +
-        '<span class="r-name">' + esc(r.name) + '</span>' +
-        '<span class="r-sub">' + esc(shortSeen(r.last_seen_utc)) + ' · ' + esc(r.source_name) + '</span>' +
+        '<span class="r-name">' + esc(r.name) + (fp ? ' <em class="r-fp">' + esc(r.fp.short) + '</em>' : '') + '</span>' +
+        '<span class="r-sub">' + esc(shortSeen(r.last_seen_utc)) + ' · ' + esc(r.source_name) + (fp ? ' · ' + esc(r.fp.badge) : '') + '</span>' +
       '</span>' +
     '</button></div>';
   }
@@ -415,8 +419,8 @@
     L.marker([r.lat, r.lon], {
       icon: L.divIcon({ className: 'div-anchor', html: realMarkerHtml(r), iconSize: [0, 0] }),
       keyboard: false,
-      zIndexOffset: r.tier === 1 ? 660 : 640,
-      title: r.name + ' (IMO ' + r.imo + ')'
+      zIndexOffset: isFP(r) ? 650 : (r.tier === 1 ? 660 : 640),
+      title: r.name + ' (IMO ' + r.imo + ')' + (isFP(r) ? ' — ' + r.fp.short : '')
     }).addTo(realLayer);
   }
 
@@ -633,12 +637,31 @@
     }).join('') + '</ul>';
   }
 
+  function fpBlockHtml(r) {
+    var f = r.fp;
+    function listBlock(title, arr) {
+      return '<div class="fp-sec"><h4>' + esc(title) + '</h4><ul>' +
+        (arr || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    return '<section class="d-fp" role="note" aria-label="오탐 검증 결과">' +
+      '<div class="fp-verdict"><span class="fp-ico" aria-hidden="true">!</span><div>' +
+        '<b class="fp-head">' + esc(f.headline) + '</b>' +
+        '<p class="fp-lead">' + esc(f.lead) + '</p>' +
+      '</div></div>' +
+      '<div class="fp-grid">' + listBlock(f.listed_title, f.listed) + listBlock(f.observed_title, f.observed) + '</div>' +
+      '<div class="fp-why"><h4>' + esc(f.why_title) + '</h4><p>' + esc(f.why) + '</p></div>' +
+      '<div class="fp-final"><b>' + esc(f.final_check_title) + '</b>' + esc(f.final_check) + '</div>' +
+    '</section>';
+  }
+
   function realDetailHtml(r) {
-    var dc = r.tier === 1 ? '#f87171' : '#fbbf24';
-    var tierCls = r.tier === 1 ? 'chip-crimson' : 'chip-amber';
-    var tierTxt = r.tier === 1 ? '1군 · 최우선' : '2군 · 해외 제재';
+    var fp = isFP(r);
+    var dc = fp ? '#94a3b8' : (r.tier === 1 ? '#f87171' : '#fbbf24');
+    var tierCls = fp ? 'chip-fp' : (r.tier === 1 ? 'chip-crimson' : 'chip-amber');
+    var tierTxt = fp ? r.fp.badge : (r.tier === 1 ? '1군 · 최우선' : '2군 · 해외 제재');
     var aliasLine = (r.aliases && r.aliases.length) ? (' · 별칭/등재명: ' + r.aliases.join(', ')) : '';
     var orgChips = r.orgs.map(function (o) { return chipHtml(r.tier === 1 ? 'chip-red' : 'chip-amber', o); }).join('');
+    var gradeCell = fp ? ('목록상 1군 · OFAC SDN(DPRK4)<br><em>현재 AIS 실선은 오탐 의심 · 검증 제외</em>') : (tierTxt + '<br><em>' + r.orgs.length + '개 기관 등재</em>');
 
     var cells = [
       ['IMO 번호', '<span class="v mono">' + esc(r.imo) + '</span>'],
@@ -646,7 +669,7 @@
       ['선종', '<span class="v small">' + esc(r.ship_type) + '</span>'],
       ['제원', '<span class="v small">' + esc(r.size) + '</span>'],
       ['선적국 (Flag)', '<span class="v small">' + esc(r.flag) + '</span>'],
-      ['제재 등급', '<span class="v small">' + tierTxt + '<br><em>' + r.orgs.length + '개 기관 등재</em></span>'],
+      ['제재 등급', '<span class="v small">' + gradeCell + '</span>'],
       ['최종 보고 시각', '<span class="v small">' + esc(r.last_seen_utc) + '<br><em>' + esc(r.last_seen_kst) + '</em></span>'],
       ['최종 보고 위치', '<span class="v small">' + esc(r.pos_label) + '<br><em>' + (r.pos_kind === 'exact' ? '공개 AIS 최종 보고 좌표' : '항만/해역 기준 위치') + '</em></span>'],
       ['해역', '<span class="v small">' + esc(r.last_area) + '</span>'],
@@ -655,20 +678,27 @@
       return '<div class="cell"><span class="k">' + c[0] + '</span><span class="v">' + c[1] + '</span></div>';
     }).join('');
 
+    var badges = fp
+      ? (chipHtml('chip-fp', '오탐 의심 · AIS IMO 오입력') + chipHtml('chip-slate', '목록 등재: OFAC SDN 1군') + orgChips + chipHtml('chip-slate', 'AIS 최종 보고'))
+      : (chipHtml('chip-green', '실제 공개 위치') + orgChips + chipHtml('chip-slate', 'AIS 최종 보고'));
+
     return '' +
       '<div class="d-head" style="--dc:' + dc + '">' +
-        '<span class="d-kicker">실제 제재선박 · 공개 최종 보고 위치 (실시간 자동 갱신 아님)</span>' +
+        '<span class="d-kicker">' + (fp ? '실제 제재선박 팩트체크 · 오탐 의심 (AIS IMO 오입력)' : '실제 제재선박 · 공개 최종 보고 위치 (실시간 자동 갱신 아님)') + '</span>' +
         '<button type="button" class="d-close" data-close aria-label="상세 닫기">×</button>' +
         '<div class="d-title"><h2 class="d-name">' + esc(r.name) + '</h2>' + chipHtml(tierCls, tierTxt) + '</div>' +
         '<div class="d-en">IMO ' + esc(r.imo) + ' · MMSI ' + esc(r.mmsi) + esc(aliasLine) + '</div>' +
-        '<div class="d-badges">' + chipHtml('chip-green', '실제 공개 위치') + orgChips + chipHtml('chip-slate', 'AIS 최종 보고') + '</div>' +
+        '<div class="d-badges">' + badges + '</div>' +
       '</div>' +
+      (fp ? fpBlockHtml(r) : '') +
       '<div class="d-obs">' +
         '<span class="k">최종 보고 위치 · ' + esc(r.last_seen_utc) + ' (' + esc(r.last_seen_kst) + ')</span>' +
         '<span class="v">' + esc(r.pos_label) + '</span>' +
         '<span class="sub">' + esc(r.last_area) + ' · 출처 ' + esc(r.source_name) + '</span>' +
       '</div>' +
-      '<p class="d-note d-note-real">※ 공개 AIS 페이지가 게시한 <b>최종 보고</b> 좌표·시각 그대로입니다(2026-12-29 KST 확인). 실시간 자동 갱신이 아니며 실제 현재 위치와 다를 수 있습니다. ' + esc(r.status_note) + '.</p>' +
+      '<p class="d-note ' + (fp ? 'd-note-fp' : 'd-note-real') + '">' + (fp
+        ? '※ 아래 좌표·시각은 AIS에 IMO 8909915를 송출한 인천 예인선(EUGENE1HO)의 최종 보고 값입니다 — 북한 EVER GLORY호의 인천 입항으로 해석하지 않습니다. '
+        : '※ 공개 AIS 페이지가 게시한 <b>최종 보고</b> 좌표·시각 그대로입니다(2026-12-29 KST 확인). 실시간 자동 갱신이 아니며 실제 현재 위치와 다를 수 있습니다. ') + esc(r.status_note) + '.</p>' +
       '<div class="d-body">' +
         '<dl class="spec-grid">' + cells + '</dl>' +
         '<section class="d-block un-measures"><h3>제재 등재 현황 (' + r.listings.length + '건)</h3>' + listingListHtml(r) + '</section>' +
@@ -911,12 +941,12 @@
     if (!box) return;
     box.innerHTML = '';
     REAL.vessels.forEach(function (r) {
-      var btn = el('button', 'quick q-real' + (r.tier === 2 ? ' t2' : ''));
+      var btn = el('button', 'quick q-real' + (r.fp ? ' fp' : (r.tier === 2 ? ' t2' : '')));
       btn.type = 'button';
       btn.dataset.key = 'real:' + r.imo;
       btn.setAttribute('aria-pressed', 'false');
       btn.appendChild(el('i'));
-      btn.appendChild(document.createTextNode(r.name));
+      btn.appendChild(document.createTextNode(r.fp ? (r.name + ' · 오탐 의심') : r.name));
       btn.addEventListener('click', function () { selectVessel('real:' + r.imo, 'quick'); });
       box.appendChild(btn);
     });
@@ -944,8 +974,9 @@
   var FILTERS = [
     { id: 'all', label: '전체', test: function () { return true; } },
     { id: 'real', label: '실제 최종 위치', test: function (it) { return it.group === 'real'; } },
+    { id: 'fp', label: '오탐 의심', test: function (it) { return it.group === 'real' && !!(it.r && it.r.fp); } },
     { id: 'un', label: '실제 UN 1718', test: function (it) { return it.group === 'un'; } },
-    { id: 't1', label: '1군 최우선', test: function (it) { return it.group === 'un' || (it.group === 'real' && it.tier === 1) || (it.group === 'demo' && it.tier === 1); } },
+    { id: 't1', label: '1군 최우선', test: function (it) { return it.group === 'un' || (it.group === 'real' && it.tier === 1 && !(it.r && it.r.fp)) || (it.group === 'demo' && it.tier === 1); } },
     { id: 't2', label: '2군 우방', test: function (it) { return (it.group === 'real' && it.tier === 2) || (it.group === 'demo' && it.tier === 2); } },
     { id: 't3', label: '3군 확장', test: function (it) { return it.group === 'demo' && it.tier === 3; } },
     { id: 'normal', label: '정상', test: function (it) { return it.group === 'demo' && it.tier === 0; } },
@@ -991,10 +1022,11 @@
 
   function makeRealRow(it) {
     var r = it.r;
-    var btn = el('button', 'vrow vrow-real');
+    var fp = isFP(r);
+    var btn = el('button', 'vrow vrow-real' + (fp ? ' vrow-fp' : ''));
     btn.type = 'button';
     btn.dataset.key = it.key;
-    var dot = el('span', 'vrow-dot k-real' + (r.tier === 2 ? ' t2' : ''));
+    var dot = el('span', 'vrow-dot ' + (fp ? 'k-fp' : ('k-real' + (r.tier === 2 ? ' t2' : ''))));
     dot.setAttribute('aria-hidden', 'true');
     btn.appendChild(dot);
 
@@ -1003,15 +1035,15 @@
     nm.appendChild(el('span', 'vrow-en', 'IMO ' + r.imo + ' · ' + r.flag));
     main.appendChild(nm);
     var meta = el('span', 'vrow-meta');
-    meta.appendChild(el('span', 'chip ' + (r.tier === 1 ? 'chip-crimson' : 'chip-amber'), r.tier === 1 ? '1군 · 최우선' : '2군 · 해외 제재'));
+    meta.appendChild(el('span', 'chip ' + (fp ? 'chip-fp' : (r.tier === 1 ? 'chip-crimson' : 'chip-amber')), fp ? r.fp.badge : (r.tier === 1 ? '1군 · 최우선' : '2군 · 해외 제재')));
     meta.appendChild(el('span', 'chip chip-blue', '출처 ' + r.source_name));
     meta.appendChild(el('span', null, r.last_seen_utc + ' · ' + r.last_area));
     main.appendChild(meta);
     btn.appendChild(main);
 
     var side = el('span', 'vrow-side');
-    side.appendChild(el('span', 'chip chip-green', '실제 최종 위치'));
-    side.appendChild(el('span', 'vrow-tier', r.tier === 1 ? '1군' : '2군'));
+    side.appendChild(el('span', 'chip ' + (fp ? 'chip-slate' : 'chip-green'), fp ? '목록상 1군 · 검증 제외' : '실제 최종 위치'));
+    side.appendChild(el('span', 'vrow-tier', fp ? '오탐 의심' : (r.tier === 1 ? '1군' : '2군')));
     btn.appendChild(side);
 
     btn.addEventListener('click', function () { setTab('map'); selectVessel(it.key, 'list'); });
@@ -1135,7 +1167,7 @@
     }
 
     if (reals.length) {
-      resultsEl.appendChild(groupHeader('실제 제재선박 — 공개 최종 보고 위치', '2026-12-29 조회 · 선박별 출처 병기 · 실시간 자동 갱신 아님', reals.length));
+      resultsEl.appendChild(groupHeader('실제 제재선박 — 공개 최종 보고 위치', '2026-12-29 조회 · 선박별 출처 병기 · 실시간 자동 갱신 아님 · EVER GLORY 1척은 오탐 의심(IMO 오입력)으로 검증 표시', reals.length));
       var list0 = el('div', 'v-list');
       reals.forEach(function (it) { list0.appendChild(makeRealRow(it)); });
       resultsEl.appendChild(list0);
