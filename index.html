@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050b16">
-<meta name="description" content="공공빅데이터·AI 기반 국제 제재선박 조기 인지 API 구축 — 부산항 VTS 관제1·2·3섹터 시연용 인터랙티브 프로토타입">
+<meta name="description" content="공공빅데이터·AI 기반 국제 제재선박 조기 인지 API 구축 — 실제 제재선박 공개 최종 보고 위치(2026-12-29 조회)와 부산항 VTS 관제1·2·3섹터 시연용 인터랙티브 프로토타입">
 <title>부산항 VTS 제재선박 프로토타입</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="style.css">
@@ -24,18 +24,19 @@
       </div>
     </div>
     <div class="top-meta">
-      <span class="stamp">2026-12-29 11:30 <small>KST</small></span>
+      <span class="stamp">2026-12-29 13:40 <small>KST</small></span>
     </div>  </div>
 </header>
 
 <!-- ================= 데이터 기준 배너 ================= -->
 <section class="statusbar" aria-label="데이터 기준 안내">
   <div class="wrap">
-    <p class="lead"><i class="pin" aria-hidden="true"></i>2026-12-29 11:30 KST 기준 시연 프로토타입</p>
+    <p class="lead"><i class="pin" aria-hidden="true"></i>실제 공개 최종 보고 위치 반영 (2026-12-29 기준 · 실시간 자동 갱신 아님 · AIS API 연동 대기)</p>
     <ul class="honesty">
+      <li><span class="h-key real">실제 위치</span><span><b>제재선박 공개 최종 보고 위치 15척</b> — Shiptrail·ShipInfo·Goradar·TankerMap·Wingo Marine·Fleetwatch·Shipfinder 등 공개 AIS 페이지가 게시한 최종 보고 좌표·시각 그대로 (2026-12-29 조회, 실시간 자동 갱신 아님)</span></li>
       <li><span class="h-key real">실제</span><span><b>관제구역 경계</b> — 법제처 [별표 1] 실제 WGS-84 좌표 (1·2·3섹터, 부산신항 제외)</span></li>
       <li><span class="h-key agg">공개 집계</span><span><b>제재체계 집계</b> — 7대 제재체계 공개 수치 (2026.12, 중복 포함)</span></li>
-      <li><span class="h-key demo">시연</span><span><b>표시 선박 위치</b> — AIS·입출항 API 미연동 시연 단계 · 지도 위치는 <b>시연용 가상 위치</b></span></li>
+      <li><span class="h-key demo">시연</span><span><b>시연용 가상 선박 9척</b> — 기본 숨김(OFF) · 지도 툴바의 <b>시연용 가상 배치 보기</b> 토글로 표시 (가상 위치)</span></li>
     </ul>
   </div>
 </section>
@@ -72,7 +73,7 @@
         <div class="k"><span>부산항 실시간 API</span><i></i></div>
         <div class="n word">연동 대기</div>
         <div class="sub">해수부 선박운항정보(020) · AIS</div>
-        <span class="note">시연 단계</span>
+        <span class="note">공개 최종 보고 15척 반영</span>
       </div>
     </div>
   </div>
@@ -86,7 +87,7 @@
       <span>관제 지도</span>
     </button>
     <button class="tab" type="button" role="tab" id="tabbtn-list" aria-controls="panel-list" aria-selected="false" tabindex="-1" data-tab="list">
-      <span>제재선박 목록</span><span class="tcount" id="tcount-list">68</span>
+      <span>제재선박 목록</span><span class="tcount" id="tcount-list">83</span>
     </button>
     <button class="tab" type="button" role="tab" id="tabbtn-regimes" aria-controls="panel-regimes" aria-selected="false" tabindex="-1" data-tab="regimes">
       <span class="lbl-short">제재체계·근거</span><span class="lbl-long">7대 제재체계·법적근거</span>
@@ -99,11 +100,11 @@
   <!-- ================= 탭 1: 관제 지도 ================= -->
   <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tabbtn-map">
     <div class="section-head">
-      <h2 class="section-title">관제구역 관제 지도</h2>
-      <span class="section-sub">법제처 [별표 1] 실제 경계 · 부산신항 제외</span>
+      <h2 class="section-title">제재선박 최종 보고 위치 지도</h2>
+      <span class="section-sub">실제 공개 최종 보고 위치 15척 · 부산항 관제 1·2·3섹터(법제처 [별표 1])</span>
     </div>
 
-    <div class="chipbar" role="group" aria-label="관제섹터 표시 전환">
+    <div class="chipbar" id="sector-chipbar" role="group" aria-label="관제섹터 표시 전환" hidden>
       <button class="sector-chip s1" type="button" data-sector="sector1" aria-pressed="true"><i aria-hidden="true"></i>관제1섹터<span>북항 · CH.12</span></button>
       <button class="sector-chip s2" type="button" data-sector="sector2" aria-pressed="true"><i aria-hidden="true"></i>관제2섹터<span>감천·남외항 · CH.09</span></button>
       <button class="sector-chip s3" type="button" data-sector="sector3" aria-pressed="true"><i aria-hidden="true"></i>관제3섹터<span>외측 · CH.09/12</span></button>
@@ -112,29 +113,35 @@
     <div class="map-layout">
       <div class="map-col">
         <div class="map-card">
-          <div id="map" role="application" aria-label="부산항 VTS 관제구역 지도 (관제1·2·3섹터와 시연용 가상 선박 9척)"></div>
-          <div class="map-chip"><i aria-hidden="true"></i>시연용 가상 위치 · 선박 9척</div>
+          <div id="map" role="application" aria-label="동북아 제재선박 공개 최종 보고 위치 및 부산항 VTS 관제구역 지도"></div>
+          <div class="map-chip mode-real" id="map-chip"><i aria-hidden="true"></i><span id="map-chip-text">실제 공개 최종 보고 위치 · 15척 · 2026-12-29 조회</span></div>
+          <div class="map-views" role="group" aria-label="지도 보기 전환">
+            <button type="button" class="mv-btn" id="mv-ea" data-view="eastasia" aria-pressed="true"><span class="lbl-full">동북아·한반도 (실제 최종 위치)</span><span class="lbl-short">동북아·한반도</span></button>
+            <button type="button" class="mv-btn" id="mv-busan" data-view="busan" aria-pressed="false"><span class="lbl-full">부산항 관제 1·2·3섹터</span><span class="lbl-short">부산항 섹터 1·2·3</span></button>
+            <button type="button" class="mv-btn mv-demo" id="mv-demo" aria-pressed="false">시연용 가상 배치 보기 (OFF)</button>
+          </div>
           <div class="map-ctl" role="group" aria-label="지도 조작">
             <button type="button" id="zoom-in" aria-label="확대">+</button>
             <button type="button" id="zoom-out" aria-label="축소">−</button>
-            <button type="button" id="zoom-reset" class="txt" aria-label="전체 보기로 초기화">전체</button>
+            <button type="button" id="zoom-reset" class="txt" aria-label="현재 보기 전체로 초기화">전체</button>
           </div>
-          <div class="map-foot"><span class="foot-long">지도 © Esri, HERE, Garmin · © OpenStreetMap contributors · 경계: 법제처 [별표 1]</span><span class="foot-short">지도 © Esri · © OpenStreetMap contributors</span></div>
+          <div class="map-foot"><span class="foot-long">지도 © Esri, HERE, Garmin · © OpenStreetMap contributors · 경계: 법제처 [별표 1] · 위치: 공개 AIS 최종 보고(2026-12-29 조회)</span><span class="foot-short">지도 © Esri · © OpenStreetMap · 위치: 공개 AIS 최종 보고</span></div>
         </div>
 
         <div class="quickbar">
-          <span class="quick-label">선박 선택</span>
-          <div class="quick-scroll" id="quick-scroll" role="group" aria-label="시연 선박 바로가기"></div>
+          <span class="quick-label" id="quick-label">실제 선박 선택 (15)</span>
+          <div class="quick-scroll" id="quick-scroll" role="group" aria-label="선박 바로가기"></div>
         </div>
 
         <div class="legend" aria-label="지도 범례">
+          <span class="lg"><i class="mk red"></i>실제 1군 최우선 (최종 보고 위치)</span>
+          <span class="lg"><i class="mk orange"></i>실제 2군 해외 제재 (최종 보고 위치)</span>
+          <span class="lg"><i class="mk clus"></i>인접 선박 묶음 (탭하여 선택)</span>
+          <span class="lg"><i class="pinv"></i>부산항 VTS</span>
           <span class="lg"><i class="sw s1"></i>관제1섹터 · 북항 (CH.12)</span>
           <span class="lg"><i class="sw s2"></i>관제2섹터 · 감천·남외항 (CH.09)</span>
           <span class="lg"><i class="sw s3"></i>관제3섹터 · 부산항 외측 (CH.09/12)</span>
-          <span class="lg"><i class="mk red"></i>최우선(입항금지·사전허가)</span>
-          <span class="lg"><i class="mk orange"></i>경보·주의(해외 제재)</span>
-          <span class="lg"><i class="tri"></i>정상 선박</span>
-          <span class="lg"><i class="trk"></i>목적지 불일치 항적(가상)</span>
+          <span class="lg"><i class="mk amber"></i>시연용 가상 선박 (토글 ON)</span>
         </div>
       </div>
 
@@ -150,13 +157,13 @@
   <section class="panel" id="panel-list" role="tabpanel" aria-labelledby="tabbtn-list" hidden>
     <div class="section-head">
       <h2 class="section-title">제재선박 목록 · 검색</h2>
-      <span class="section-sub">시연 선박 9척 + 실제 UN 1718 등재 선박 59척</span>
+      <span class="section-sub">실제 최종 보고 위치 15척 + 실제 UN 1718 등재 선박 59척 + 시연용 가상 9척</span>
     </div>
     <div class="list-controls">
       <label class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fb0d4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <span class="sr-only">선박 검색</span>
-        <input id="v-search" type="search" placeholder="선명 · IMO · 제재기관 검색 (예: 유조선, 7303803, OFAC)" autocomplete="off" enterkeyhint="search">
+        <input id="v-search" type="search" placeholder="선명 · IMO · 제재기관 검색 (예: TONG TU, 9408542, OFAC)" autocomplete="off" enterkeyhint="search">
       </label>
       <div class="filters" id="v-filters" role="group" aria-label="제재 등급 필터"></div>
       <p class="list-count" id="v-count" aria-live="polite"></p>
@@ -261,7 +268,7 @@
 <!-- ================= 푸터 ================= -->
 <footer class="footer">
   <div class="wrap">
-    <p>※ 법제처 「선박교통관제에 관한 규정」 [별표 1] 실제 WGS-84 좌표(부산항 1·2·3섹터, 부산신항 제외) · 7대 제재체계(UN·韓·美·EU·英·加·豪) 시연용 가상 예시 · 지도 © Esri, HERE, Garmin · © OpenStreetMap contributors</p>
+    <p>※ 실제 제재선박 공개 최종 보고 위치 15척(2026-12-29 조회 · Shiptrail·ShipInfo·Goradar·TankerMap·Wingo Marine·Fleetwatch·Shipfinder — 실시간 자동 갱신 아님) · 법제처 「선박교통관제에 관한 규정」 [별표 1] 실제 WGS-84 좌표(부산항 1·2·3섹터, 부산신항 제외) · 7대 제재체계(UN·韓·美·EU·英·加·豪) 공개 목록 v3 기준 · 지도 © Esri, HERE, Garmin · © OpenStreetMap contributors</p>
     <p class="foot-right">BUSAN PORT VTS · SANCTIONED VESSEL EARLY DETECTION — DEMO PROTOTYPE · UI 2026-12-29</p>
   </div>
 </footer>
@@ -270,6 +277,7 @@
 <script src="sectors-data.js"></script>
 <script src="data-demo.js"></script>
 <script src="data-un1718.js"></script>
+<script src="data-real.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
