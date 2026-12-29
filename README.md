@@ -36,7 +36,6 @@
 | `tanker-thumb.png` | 유조선 썸네일 |
 | `vendor/leaflet/` | Leaflet 1.9.4 로컬 번들 |
 | `vendor/fonts/PretendardVariable.woff2` | Pretendard 가변 폰트 로컬 |
-| `.github/workflows/pages.yml` | GitHub Pages 자동 배포(GitHub Actions) |
 
 ## 조작 방법
 
