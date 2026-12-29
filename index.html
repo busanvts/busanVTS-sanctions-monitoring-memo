@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b16">
+<meta name="description" content="공공빅데이터·AI 기반 국제 제재선박 조기 인지 API 구축 — 부산항 VTS 관제1·2·3섹터 시연용 인터랙티브 프로토타입">
+<title>부산항 VTS 제재선박 프로토타입</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= 상단 헤더 ================= -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark">
+        <img src="kcg-logo.svg" alt="해양경찰청 마크" width="47" height="42" decoding="async">
+      </span>
+      <div class="brand-text">
+        <h1 class="brand-title">부산항 VTS <span class="sep">·</span> 국제 제재선박 조기 인지</h1>
+        <p class="brand-sub">공공빅데이터·AI 기반 국제 제재선박 조기 인지 API — 시연용 프로토타입</p>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span class="stamp">2026-12-29 11:30 <small>KST</small></span>
+    </div>  </div>
+</header>
+
+<!-- ================= 데이터 기준 배너 ================= -->
+<section class="statusbar" aria-label="데이터 기준 안내">
+  <div class="wrap">
+    <p class="lead"><i class="pin" aria-hidden="true"></i>2026-12-29 11:30 KST 기준 시연 프로토타입</p>
+    <ul class="honesty">
+      <li><span class="h-key real">실제</span><span><b>관제구역 경계</b> — 법제처 [별표 1] 실제 WGS-84 좌표 (1·2·3섹터, 부산신항 제외)</span></li>
+      <li><span class="h-key agg">공개 집계</span><span><b>제재체계 집계</b> — 7대 제재체계 공개 수치 (2026.12, 중복 포함)</span></li>
+      <li><span class="h-key demo">시연</span><span><b>표시 선박 위치</b> — AIS·입출항 API 미연동 시연 단계 · 지도 위치는 <b>시연용 가상 위치</b></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= KPI 요약 스트립 ================= -->
+<section class="kpis-wrap" aria-label="7대 제재체계 요약">
+  <div class="wrap">
+    <div class="kpis" role="list">
+      <div class="kpi k-total" role="listitem">
+        <div class="k"><span>7대 제재체계 총합</span><i></i></div>
+        <div class="n">4,234</div>
+        <div class="sub">7개 목록 등재 척수 합계</div>
+        <span class="note">2026.12 공개 집계</span>
+      </div>
+      <div class="kpi k-t1" role="listitem">
+        <div class="k"><span>1군 최우선</span><i></i></div>
+        <div class="n">98</div>
+        <div class="sub">UN 61 · 대한민국 37</div>
+        <span class="note">입항금지 · 사전허가</span>
+      </div>
+      <div class="kpi k-t2" role="listitem">
+        <div class="k"><span>2군 주요 우방</span><i></i></div>
+        <div class="n">3,045</div>
+        <div class="sub">美 1,553 · EU 798 · 英 694</div>
+        <span class="note">세컨더리 제재 대응</span>
+      </div>
+      <div class="kpi k-t3" role="listitem">
+        <div class="k"><span>3군 확장 참고</span><i></i></div>
+        <div class="n">1,091</div>
+        <div class="sub">캐나다 731 · 호주 360</div>
+        <span class="note">모니터링 참고</span>
+      </div>
+      <div class="kpi k-api" role="listitem">
+        <div class="k"><span>부산항 실시간 API</span><i></i></div>
+        <div class="n word">연동 대기</div>
+        <div class="sub">해수부 선박운항정보(020) · AIS</div>
+        <span class="note">시연 단계</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main">
+
+  <!-- ================= 탭 ================= -->
+  <nav class="tabs" role="tablist" aria-label="화면 전환">
+    <button class="tab" type="button" role="tab" id="tabbtn-map" aria-controls="panel-map" aria-selected="true" data-tab="map">
+      <span>관제 지도</span>
+    </button>
+    <button class="tab" type="button" role="tab" id="tabbtn-list" aria-controls="panel-list" aria-selected="false" tabindex="-1" data-tab="list">
+      <span>제재선박 목록</span><span class="tcount" id="tcount-list">68</span>
+    </button>
+    <button class="tab" type="button" role="tab" id="tabbtn-regimes" aria-controls="panel-regimes" aria-selected="false" tabindex="-1" data-tab="regimes">
+      <span class="lbl-short">제재체계·근거</span><span class="lbl-long">7대 제재체계·법적근거</span>
+    </button>
+    <button class="tab" type="button" role="tab" id="tabbtn-brief" aria-controls="panel-brief" aria-selected="false" tabindex="-1" data-tab="brief">
+      <span class="lbl-short">AI 브리핑</span><span class="lbl-long">AI 아침 브리핑 예시</span>
+    </button>
+  </nav>
+
+  <!-- ================= 탭 1: 관제 지도 ================= -->
+  <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tabbtn-map">
+    <div class="section-head">
+      <h2 class="section-title">관제구역 관제 지도</h2>
+      <span class="section-sub">법제처 [별표 1] 실제 경계 · 부산신항 제외</span>
+    </div>
+
+    <div class="chipbar" role="group" aria-label="관제섹터 표시 전환">
+      <button class="sector-chip s1" type="button" data-sector="sector1" aria-pressed="true"><i aria-hidden="true"></i>관제1섹터<span>북항 · CH.12</span></button>
+      <button class="sector-chip s2" type="button" data-sector="sector2" aria-pressed="true"><i aria-hidden="true"></i>관제2섹터<span>감천·남외항 · CH.09</span></button>
+      <button class="sector-chip s3" type="button" data-sector="sector3" aria-pressed="true"><i aria-hidden="true"></i>관제3섹터<span>외측 · CH.09/12</span></button>
+    </div>
+
+    <div class="map-layout">
+      <div class="map-col">
+        <div class="map-card">
+          <div id="map" role="application" aria-label="부산항 VTS 관제구역 지도 (관제1·2·3섹터와 시연용 가상 선박 9척)"></div>
+          <div class="map-chip"><i aria-hidden="true"></i>시연용 가상 위치 · 선박 9척</div>
+          <div class="map-ctl" role="group" aria-label="지도 조작">
+            <button type="button" id="zoom-in" aria-label="확대">+</button>
+            <button type="button" id="zoom-out" aria-label="축소">−</button>
+            <button type="button" id="zoom-reset" class="txt" aria-label="전체 보기로 초기화">전체</button>
+          </div>
+          <div class="map-foot"><span class="foot-long">지도 © Esri, HERE, Garmin · © OpenStreetMap contributors · 경계: 법제처 [별표 1]</span><span class="foot-short">지도 © Esri · © OpenStreetMap contributors</span></div>
+        </div>
+
+        <div class="quickbar">
+          <span class="quick-label">선박 선택</span>
+          <div class="quick-scroll" id="quick-scroll" role="group" aria-label="시연 선박 바로가기"></div>
+        </div>
+
+        <div class="legend" aria-label="지도 범례">
+          <span class="lg"><i class="sw s1"></i>관제1섹터 · 북항 (CH.12)</span>
+          <span class="lg"><i class="sw s2"></i>관제2섹터 · 감천·남외항 (CH.09)</span>
+          <span class="lg"><i class="sw s3"></i>관제3섹터 · 부산항 외측 (CH.09/12)</span>
+          <span class="lg"><i class="mk red"></i>최우선(입항금지·사전허가)</span>
+          <span class="lg"><i class="mk orange"></i>경보·주의(해외 제재)</span>
+          <span class="lg"><i class="tri"></i>정상 선박</span>
+          <span class="lg"><i class="trk"></i>목적지 불일치 항적(가상)</span>
+        </div>
+      </div>
+
+      <aside id="detail" class="detail is-empty" role="region" aria-label="선박 상세 정보" aria-live="polite">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="detail-empty"><b>선박 상세 정보</b>지도 위 선박 표식을 누르거나<br>목록에서 선박을 선택하세요.</div>
+        <div class="d-content" id="detail-content"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 탭 2: 제재선박 목록 ================= -->
+  <section class="panel" id="panel-list" role="tabpanel" aria-labelledby="tabbtn-list" hidden>
+    <div class="section-head">
+      <h2 class="section-title">제재선박 목록 · 검색</h2>
+      <span class="section-sub">시연 선박 9척 + 실제 UN 1718 등재 선박 59척</span>
+    </div>
+    <div class="list-controls">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fb0d4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <span class="sr-only">선박 검색</span>
+        <input id="v-search" type="search" placeholder="선명 · IMO · 제재기관 검색 (예: 유조선, 7303803, OFAC)" autocomplete="off" enterkeyhint="search">
+      </label>
+      <div class="filters" id="v-filters" role="group" aria-label="제재 등급 필터"></div>
+      <p class="list-count" id="v-count" aria-live="polite"></p>
+    </div>
+    <div id="v-results"></div>
+  </section>
+
+  <!-- ================= 탭 3: 7대 제재체계·법적근거 ================= -->
+  <section class="panel" id="panel-regimes" role="tabpanel" aria-labelledby="tabbtn-regimes" hidden>
+    <div class="section-head">
+      <h2 class="section-title">7대 제재체계 · 법적 근거</h2>
+      <span class="section-sub">2026.12 공개 집계 · 보고서 v6 기준</span>
+    </div>
+
+    <div class="card" id="chart-card">
+      <div class="card-head">
+        <h3 class="card-title">7대 제재체계 등재 선박 규모</h3>
+        <span class="card-side">단위: 척 · 중복 포함</span>
+      </div>
+      <div class="chart-total">
+        <span class="num" id="chart-sum">4,234</span>
+        <span class="unit">척</span>
+        <span class="src">2026.12 공개 집계 (OpenSanctions · 외교부)</span>
+      </div>
+      <div class="bars" id="bars"></div>
+      <p class="card-note" style="margin-top:10px">※ 등재 척수는 기관별 공개 등재 단순 수치(중복 포함) — 갱신 주기 상이·중복 등재로 합계가 실제 고유 선박 수와 다를 수 있음. UN 1718 지정선박 목록 원문(PDF)에는 59척이 수록되어 있음.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">7대 제재체계 상세 — 지정 근거 · 국내 효력</h3>
+        <span class="card-side">1군 직접 통제 · 2군 핵심 참고 · 3군 확장 참고</span>
+      </div>
+      <div class="regime-list" id="regime-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">국내 법적 근거 · 대응 원칙</h3>
+        <span class="card-side">UN 입항금지 · 대한민국 사전허가 · 세컨더리 제재 대응 · 인터폴 Purple Notice 참고</span>
+      </div>
+      <div class="legal-list" id="legal-list"></div>
+
+      <h3 class="card-title" style="font-size:14px;margin:16px 0 8px">제재체계 구분별 대응 원칙</h3>
+      <div class="principles" id="principles"></div>
+
+      <div class="reg-notes">
+        <p>· 「선박교통관제에 관한 규정」 [별표 1] — 부산항 VTS 관제 1·2·3섹터 경계 좌표(본 지도에 반영, 부산신항 제외)</p>
+        <p>· 「선박입출항법」 제4조·시행령 제3조 — 목적지 신고 의무, 거짓신고 500만 원 이하 벌금</p>
+        <p>· 「공공데이터의 제공 및 이용 활성화에 관한 법률」·「적극행정 운영규정」 — 공개 데이터 활용·선제 추진 근거</p>
+        <p>· 꼭 지켜야 할 선 — 공개된 제재목록 기반 <b>조기 인지 보조경보</b>. 비공개 수사정보는 내부망(MDA)에서만 취급하며, AI는 참고 정보만 생성하고 최종 판단·조치는 관제사와 관계기관의 사실 확인으로 확정</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 탭 4: AI 아침 브리핑 예시 ================= -->
+  <section class="panel" id="panel-brief" role="tabpanel" aria-labelledby="tabbtn-brief" hidden>
+    <div class="section-head">
+      <h2 class="section-title">AI 아침 브리핑 예시</h2>
+      <span class="section-sub">매일 08:30 korea.kr 공직메일 자동 발송 (미리보기)</span>
+    </div>
+
+    <div class="mail">
+      <div class="mail-head">
+        <span class="mail-tag">korea.kr 공직메일 미리보기</span>
+        <span class="mail-time" id="brief-when"></span>
+      </div>
+      <div class="mail-body">
+        <h3 class="mail-subj" id="brief-subject"></h3>
+        <div class="mail-meta" id="brief-meta"></div>
+        <ul class="brief-list" id="brief-bullets"></ul>
+        <div class="brief-table-wrap">
+          <table class="brief-table">
+            <colgroup>
+              <col class="col-grade"><col><col class="col-org"><col class="col-sector"><col class="col-act">
+            </colgroup>
+            <thead>
+              <tr><th>등급</th><th>선박명</th><th>제재기관</th><th>섹터</th><th>조치</th></tr>
+            </thead>
+            <tbody id="brief-rows"></tbody>
+          </table>
+        </div>
+        <div class="mail-attach" id="brief-attach"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="card-head">
+        <h3 class="card-title">운영 원칙 — 24시간 상시 확인 · 오픈소스 보안</h3>
+      </div>
+      <div class="ops-grid" id="ops-grid"></div>
+    </div>
+
+    <p class="card-note" style="margin-top:10px">※ 위 브리핑은 시연용 가상 선박 7척 기준 예시이며 실제 발송된 브리핑이 아닙니다. 첨부 엑셀도 가상 예시입니다.</p>
+  </section>
+
+</main>
+
+<!-- 모바일 바텀시트 배경 -->
+<div id="backdrop" class="backdrop" hidden></div>
+
+<!-- ================= 푸터 ================= -->
+<footer class="footer">
+  <div class="wrap">
+    <p>※ 법제처 「선박교통관제에 관한 규정」 [별표 1] 실제 WGS-84 좌표(부산항 1·2·3섹터, 부산신항 제외) · 7대 제재체계(UN·韓·美·EU·英·加·豪) 시연용 가상 예시 · 지도 © Esri, HERE, Garmin · © OpenStreetMap contributors</p>
+    <p class="foot-right">BUSAN PORT VTS · SANCTIONED VESSEL EARLY DETECTION — DEMO PROTOTYPE · UI 2026-12-29</p>
+  </div>
+</footer>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="sectors-data.js"></script>
+<script src="data-demo.js"></script>
+<script src="data-un1718.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
