@@ -1,6 +1,6 @@
 # 부산항 VTS 국제 제재선박 조기 인지 — 시연 프로토타입
 
-**공개 데모:** https://lhhlsb.github.io/busan-vts-sanctions-demo/
+**공개 데모:** https://busanvts.github.io/busanVTS-sanctions-monitoring-memo/
 
 「공공빅데이터·AI 기반 국제 제재선박 조기 인지 API 구축」 구상을 **공개·오픈소스 자료만으로** 시연하기 위한 정적(static) 인터랙티브 웹 프로토타입입니다. 부산항 VTS 관제 1·2·3섹터(부산신항 제외)를 대상으로 하며, `index.html` 하나로 열리고 필요한 모든 자산이 이 저장소 안에 들어 있습니다.
 
